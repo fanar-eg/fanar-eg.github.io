@@ -585,6 +585,48 @@
         case_docs: paths.cases,
         pledge: true
       };
+      var email = v('email');
+      var pass = $('pass') ? $('pass').value : '';
+      var pass2 = $('pass2') ? $('pass2').value : '';
+      if (!email || !pass) {
+        if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
+        msg(box, 'err', ar ? 'محتاج بريد إلكتروني وكلمة سر للدخول لسكرتير المحامي.' : 'An email and a password are needed to sign in to the lawyer console.');
+        return;
+      }
+      if (pass.length < 6 || pass !== pass2) {
+        if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
+        msg(box, 'err', ar ? 'كلمة السر لازم 6 حروف على الأقل ومتطابقة في الحقلين.' : 'The password must be at least 6 characters and match in both fields.');
+        return;
+      }
+      function insertProfile(token) {
+        api('POST', '/rest/v1/lawyers', body, function (st) {
+          if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
+          if (st === 201 || st === 200 || st === 204) {
+            $('regForm').innerHTML = '<div class="form-msg ok" style="display:block">' +
+              (ar ? '<b>تم إنشاء حسابك وإرسال ملفك للمراجعة.</b><br>هنراجعه يدويًا، ولو اتقبل هيظهر في دليل المحامين. تقدر تدخل <a href="console.html">لوحة المحامي</a> بنفس البريد وكلمة السر من دلوقتي.'
+                  : '<b>Your account is created and your profile is submitted for review.</b><br>It will be reviewed by hand and published once approved. You can sign in to the <a href="console.html">lawyer console</a> with the same email and password now.') + '</div>';
+          } else {
+            msg(box, 'err', ar ? 'حصل خطأ أثناء إرسال الملف. جرّب تاني.' : 'Something went wrong while submitting. Try again.');
+          }
+        }, token);
+      }
+      api('POST', '/auth/v1/signup', { email: email, password: pass }, function (st, d) {
+        if (st === 200 && d && d.access_token) {
+          body.user_id = d.user.id;
+          insertProfile(d.access_token);
+        } else {
+          api('POST', '/auth/v1/token?grant_type=password', { email: email, password: pass }, function (st2, d2) {
+            if (st2 === 200 && d2 && d2.access_token) {
+              body.user_id = d2.user.id;
+              insertProfile(d2.access_token);
+            } else {
+              if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
+              msg(box, 'err', ar ? 'البريد ده مستخدم قبل كده بكلمة سر تانية. جرّب تدخل من لوحة المحامي أو استخدم بريد تاني.' : 'This email is already used with a different password. Sign in from the lawyer console or use another email.');
+            }
+          });
+        }
+      });
+      return;
       api('POST', '/rest/v1/lawyers', body, function (st) {
         if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
         if (st === 201 || st === 200 || st === 204) {
