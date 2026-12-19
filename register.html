@@ -25,7 +25,7 @@
   <div class="wrap">
     <p class="eyebrow" data-ar="للمحامين" data-en="For lawyers">للمحامين</p>
     <h1 data-ar="تسجيل محامي في الدليل" data-en="Register as a lawyer in the directory">تسجيل محامي في الدليل</h1>
-    <p class="lead" data-ar="املأ البيانات المهنية بدقة. كل ملف بيتراجع يدويًا قبل النشر، والملف العام بيضم الاسم ورقم القيد والتخصص والمكتب والنبذة ووسيلة التواصل فقط." data-en="Fill in your professional details accurately. Every profile is reviewed by hand before publication; the public profile shows only your name, bar number, specialisation, office, biography and contact method.">املأ البيانات المهنية بدقة. كل ملف بيتراجع يدويًا قبل النشر، والملف العام بيضم الاسم ورقم القيد والتخصص والمكتب والنبذة ووسيلة التواصل فقط.</p>
+    <p class="lead" data-ar="املأ البيانات المهنية بدقة. كل ملف بيتراجع يدويًا قبل النشر. الملف العام بيضم: الصورة، الاسم، رقم القيد، سنة القيد، التخصصات، اللغات، سنوات الخبرة، النبذة، مجالات الخبرة، الشهادات المهنية، المكتب وموقعه على الخريطة، ووسيلة التواصل." data-en="Fill in your professional details accurately. Every profile is reviewed by hand before publication. The public profile shows: photo, name, bar number, year of registration, specialisations, languages, years of experience, biography, areas of expertise, professional certificates, office and its map location, and contact method.">املأ البيانات المهنية بدقة. كل ملف بيتراجع يدويًا قبل النشر. الملف العام بيضم: الصورة، الاسم، رقم القيد، سنة القيد، التخصصات، اللغات، سنوات الخبرة، النبذة، مجالات الخبرة، الشهادات المهنية، المكتب وموقعه على الخريطة، ووسيلة التواصل.</p>
   </div>
 </section>
 
@@ -33,7 +33,7 @@
   <div class="wrap narrow">
     <div class="disclaimer">
       <strong data-ar="خصوصية المستندات:" data-en="Document privacy:">خصوصية المستندات:</strong>
-      <span data-ar="صور الكارنيه والبطاقة الضريبية ومستندات القضايا بتتحفظ في مكان خاص ومقفول، وما بتظهرش في الملف العام ولا لأي زائر — الأدمن بس اللي بيشوفها للمراجعة." data-en="Bar card, tax card and case documents are stored in a private, locked location. They never appear on the public profile or to any visitor — only the administrator sees them for review.">صور الكارنيه والبطاقة الضريبية ومستندات القضايا بتتحفظ في مكان خاص ومقفول، وما بتظهرش في الملف العام ولا لأي زائر — الأدمن بس اللي بيشوفها للمراجعة.</span>
+      <span data-ar="صور الكارنيه والبطاقة الضريبية ومستندات القضايا بتتحفظ في مكان خاص ومقفول، وما بتظهرش في الملف العام ولا لأي زائر — الأدمن بس اللي بيشوفها للمراجعة. القضايا اللي كسبتها بتتسجل عند الأدمن فقط وممنوع نشرها على الصفحة العامة." data-en="Bar card, tax card and case documents are stored in a private, locked location. They never appear on the public profile or to any visitor — only the administrator sees them for review. Cases you have won are recorded with the administrator only and may not be published on the public profile.">صور الكارنيه والبطاقة الضريبية ومستندات القضايا بتتحفظ في مكان خاص ومقفول، وما بتظهرش في الملف العام ولا لأي زائر — الأدمن بس اللي بيشوفها للمراجعة. القضايا اللي كسبتها بتتسجل عند الأدمن فقط وممنوع نشرها على الصفحة العامة.</span>
     </div>
 
     <form class="form-card" id="regForm" novalidate>
@@ -63,12 +63,28 @@
           <span class="hint" data-ar="التسجيل بيتم رفضه لو العضوية منتهية." data-en="Registration is refused if the membership has expired.">التسجيل بيتم رفضه لو العضوية منتهية.</span>
         </div>
         <div class="field">
-          <label for="specialty" data-ar="التخصص" data-en="Specialisation">التخصص</label>
-          <select id="specialty" required></select>
+          <label for="country" data-ar="البلد" data-en="Country">البلد</label>
+          <select id="country"></select>
         </div>
         <div class="field">
-          <label for="governorate" data-ar="المحافظة" data-en="Governorate">المحافظة</label>
-          <select id="governorate" required></select>
+          <label for="governorate" data-ar="المحافظة / المنطقة" data-en="Governorate / region">المحافظة / المنطقة</label>
+          <select id="governorate"></select>
+        </div>
+        <div class="field">
+          <label for="city" data-ar="المدينة أو الميناء" data-en="City or port">المدينة أو الميناء</label>
+          <input type="text" id="city">
+        </div>
+        <div class="field">
+          <label for="years_experience" data-ar="سنوات الخبرة" data-en="Years of experience">سنوات الخبرة</label>
+          <input type="number" id="years_experience" min="0" max="70" step="1">
+        </div>
+        <div class="field full">
+          <label data-ar="التخصصات (اختر واحد أو أكثر)" data-en="Specialisations (choose one or more)">التخصصات (اختر واحد أو أكثر)</label>
+          <div class="checks" id="specChecks"></div>
+        </div>
+        <div class="field full">
+          <label data-ar="اللغات" data-en="Languages">اللغات</label>
+          <div class="checks" id="langChecks"></div>
         </div>
       </div>
 
@@ -82,6 +98,10 @@
           <label for="address" data-ar="عنوان المكتب" data-en="Office address">عنوان المكتب</label>
           <input type="text" id="address">
         </div>
+        <div class="field full">
+          <label for="map_link" data-ar="رابط الموقع على الخريطة (اختياري)" data-en="Map link (optional)">رابط الموقع على الخريطة (اختياري)</label>
+          <input type="text" id="map_link" data-ph-ar="مثال: https://maps.google.com/?q=..." data-ph-en="e.g. https://maps.google.com/?q=...">
+        </div>
         <div class="field">
           <label for="phone" data-ar="رقم الموبايل" data-en="Mobile number">رقم الموبايل</label>
           <input type="tel" id="phone" required>
@@ -94,37 +114,59 @@
           <label for="email" data-ar="البريد الإلكتروني (اختياري)" data-en="Email (optional)">البريد الإلكتروني (اختياري)</label>
           <input type="email" id="email">
         </div>
-        <div class="field">
+        <div class="field full">
           <label for="bio" data-ar="نبذة عن خبرتك" data-en="About your experience">نبذة عن خبرتك</label>
           <textarea id="bio" required></textarea>
         </div>
+        <div class="field full">
+          <label for="expertise" data-ar="مجالات الخبرة" data-en="Areas of expertise">مجالات الخبرة</label>
+          <textarea id="expertise" data-ph-ar="مثال: حوادث العمل على السفن، مطالبات التأمين، نزاعات عقود الطاقم." data-ph-en="e.g. injuries on board, insurance claims, crew contract disputes."></textarea>
+          <span class="hint" data-ar="اكتب مجالات الخبرة فقط — ممنوع أي نتائج قضايا أو أعداد أو أسعار." data-en="List areas of expertise only — no case outcomes, numbers or prices.">اكتب مجالات الخبرة فقط — ممنوع أي نتائج قضايا أو أعداد أو أسعار.</span>
+        </div>
+        <div class="field full">
+          <label for="certificates" data-ar="شهادات مهنية" data-en="Professional certificates">شهادات مهنية</label>
+          <textarea id="certificates" data-ph-ar="مثال: دبلوم القانون البحري، عضو لجنة التحكيم..." data-ph-en="e.g. maritime law diploma, arbitration panel member..."></textarea>
+        </div>
       </div>
 
-      <h2 data-ar="المستندات (خاصة — للأدمن فقط)" data-en="Documents (private — admin only)">المستندات (خاصة — للأدمن فقط)</h2>
+      <h2 data-ar="الصور والمستندات" data-en="Photos and documents">الصور والمستندات</h2>
       <div class="row">
         <div class="field">
-          <label data-ar="صورة كارنيه عضوية النقابة" data-en="Photo of the bar association card">صورة كارنيه عضوية النقابة</label>
+          <label data-ar="صورة شخصية للمحامي" data-en="Your photo">صورة شخصية للمحامي</label>
           <div class="filebox">
-            <span class="small" data-ar="صورة واضحة للكارنيه (JPG أو PNG أو PDF، بحد أقصى 5 ميجا)." data-en="A clear photo of the card (JPG, PNG or PDF, up to 5 MB).">صورة واضحة للكارنيه (JPG أو PNG أو PDF، بحد أقصى 5 ميجا).</span>
+            <span class="small" data-ar="صورة واضحة (بتتصغر تلقائيًا قبل الرفع)." data-en="A clear photo (resized automatically before upload).">صورة واضحة (بتتصغر تلقائيًا قبل الرفع).</span>
+            <input type="file" id="photo" accept="image/*">
+          </div>
+        </div>
+        <div class="field">
+          <label data-ar="صور المكتب (حتى 4 صور)" data-en="Office photos (up to 4)">صور المكتب (حتى 4 صور)</label>
+          <div class="filebox">
+            <span class="small" data-ar="صور للمكتب أو مقر العمل." data-en="Photos of the office.">صور للمكتب أو مقر العمل.</span>
+            <input type="file" id="office_photos" multiple accept="image/*">
+          </div>
+        </div>
+        <div class="field">
+          <label data-ar="صورة كارنيه عضوية النقابة (خاصة)" data-en="Bar association card (private)">صورة كارنيه عضوية النقابة (خاصة)</label>
+          <div class="filebox">
+            <span class="small" data-ar="JPG أو PNG أو PDF، بحد أقصى 5 ميجا. بتظهر للأدمن فقط." data-en="JPG, PNG or PDF, up to 5 MB. Visible to the administrator only.">JPG أو PNG أو PDF، بحد أقصى 5 ميجا. بتظهر للأدمن فقط.</span>
             <input type="file" id="bar_card" accept="image/*,application/pdf">
           </div>
         </div>
         <div class="field">
-          <label data-ar="صورة البطاقة الضريبية للمكتب" data-en="Photo of the office tax card">صورة البطاقة الضريبية للمكتب</label>
+          <label data-ar="صورة البطاقة الضريبية (خاصة)" data-en="Tax card (private)">صورة البطاقة الضريبية (خاصة)</label>
           <div class="filebox">
-            <span class="small" data-ar="صورة البطاقة الضريبية (اختياري، بس بتسرّع المراجعة)." data-en="Tax card photo (optional, but it speeds up the review).">صورة البطاقة الضريبية (اختياري، بس بتسرّع المراجعة).</span>
+            <span class="small" data-ar="اختياري، بس بتسرّع المراجعة. بتظهر للأدمن فقط." data-en="Optional, but it speeds up review. Administrator only.">اختياري، بس بتسرّع المراجعة. بتظهر للأدمن فقط.</span>
             <input type="file" id="tax_card" accept="image/*,application/pdf">
           </div>
         </div>
         <div class="field full">
-          <label for="cases_summary" data-ar="قضايا كسبتها (إن وجدت)" data-en="Cases you have won (if any)">قضايا كسبتها (إن وجدت)</label>
-          <textarea id="cases_summary" data-ph-ar="اكتب وصف مختصر لعدد من القضايا (بدون أسماء عملاء)." data-ph-en="A short description of some cases (without client names)."></textarea>
-          <span class="hint" data-ar="الحقل ده خاص — ما بيظهرش في الملف العام." data-en="This field is private — it never appears on the public profile.">الحقل ده خاص — ما بيظهرش في الملف العام.</span>
+          <label for="cases_summary" data-ar="قضايا كسبتها (خاص — للأدمن فقط)" data-en="Cases you have won (private — administrator only)">قضايا كسبتها (خاص — للأدمن فقط)</label>
+          <textarea id="cases_summary" data-ph-ar="وصف مختصر بدون أسماء عملاء. ما بيظهرش للعامة." data-ph-en="A short description without client names. Never shown publicly."></textarea>
         </div>
         <div class="field full">
-          <label data-ar="مستندات القضايا (اختياري)" data-en="Case documents (optional)">مستندات القضايا (اختياري)</label>
+          <label data-ar="مستندات القضايا (خاصة)" data-en="Case documents (private)">مستندات القضايا (خاصة)</label>
           <div class="filebox">
-            <span class="small" data-ar="ممكن ترفع أكتر من ملف (أحكام، مذكرات) — بتتحفظ خاصة." data-en="You can upload more than one file (judgments, memos) — stored privately.">ممكن ترفع أكتر من ملف (أحكام، مذكرات) — بتتحفظ خاصة.</span>
+            <span class="small" data-ar="ممكن ترفع أكتر من ملف (أحكام، مذكرات) — بتتحفظ خاصة للأدمن." data-en="You can upload more than one file (judgments, memos) — stored privately for the administrator.">ممكن ترفع أكثر من ملف (أحكام، مذكرات) — بتتحفظ خاصة للأدمن.</span>
             <input type="file" id="case_docs" multiple accept="image/*,application/pdf">
           </div>
         </div>

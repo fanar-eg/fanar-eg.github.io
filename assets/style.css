@@ -295,3 +295,15 @@ html[dir="ltr"] .foot-brand .crest { margin-left: 0; margin-right: 12px; }
   .sec { padding: 44px 0; }
   .foot-legal { max-width: 100%; }
 }
+
+/* ---------- v2 additions ---------- */
+.checks { display: -webkit-box; display: -ms-flexbox; display: flex; -ms-flex-wrap: wrap; flex-wrap: wrap; }
+.checks .chk { display: inline-block; margin: 0 0 8px 16px; font-size: .93em; font-weight: 400; color: #3A4655; }
+html[dir="ltr"] .checks .chk { margin: 0 16px 8px 0; }
+.checks .chk input { margin-left: 6px; }
+html[dir="ltr"] .checks .chk input { margin-left: 0; margin-right: 6px; }
+.lc-photo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; display: block; margin-bottom: 12px; border: 2px solid #EAE3D2; }
+.pf-photo { width: 132px; height: 132px; border-radius: 50%; object-fit: cover; display: block; margin: 0 0 16px; border: 3px solid #C8A45C; }
+.office-gallery { display: -webkit-box; display: -ms-flexbox; display: flex; -ms-flex-wrap: wrap; flex-wrap: wrap; margin: 0 -6px; }
+.office-gallery img { width: 31%; margin: 0 6px 12px; border: 1px solid #EAE3D2; }
+@media (max-width: 700px) { .office-gallery img { width: 47%; } }

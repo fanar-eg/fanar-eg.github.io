@@ -27,6 +27,17 @@
     ['redsea', 'البحر الأحمر', 'Red Sea'], ['newvalley', 'الوادي الجديد', 'New Valley'], ['matrouh', 'مطروح', 'Matrouh']
   ];
 
+  var LANGS = [['ar', 'العربية', 'Arabic'], ['en', 'الإنجليزية', 'English'], ['fr', 'الفرنسية', 'French'],
+    ['el', 'اليونانية', 'Greek'], ['it', 'الإيطالية', 'Italian'], ['es', 'الإسبانية', 'Spanish'],
+    ['de', 'الألمانية', 'German'], ['tr', 'التركية', 'Turkish']];
+
+  var COUNTRIES = [['EG', 'مصر', 'Egypt'], ['SA', 'السعودية', 'Saudi Arabia'], ['AE', 'الإمارات', 'UAE'],
+    ['QA', 'قطر', 'Qatar'], ['KW', 'الكويت', 'Kuwait'], ['OM', 'عُمان', 'Oman'], ['BH', 'البحرين', 'Bahrain'],
+    ['JO', 'الأردن', 'Jordan'], ['LB', 'لبنان', 'Lebanon'], ['GR', 'اليونان', 'Greece'], ['CY', 'قبرص', 'Cyprus'],
+    ['TR', 'تركيا', 'Turkey'], ['MT', 'مالطا', 'Malta'], ['IT', 'إيطاليا', 'Italy'], ['GB', 'بريطانيا', 'United Kingdom'],
+    ['PA', 'بنما', 'Panama'], ['LR', 'ليبيريا', 'Liberia'], ['MH', 'جزر مارشال', 'Marshall Islands'],
+    ['SG', 'سنغافورة', 'Singapore'], ['IN', 'الهند', 'India'], ['PH', 'الفلبين', 'Philippines'], ['Other', 'أخرى', 'Other']];
+
   var ASSESS = {
     injury: {
       ar: {
@@ -135,6 +146,24 @@
     x.send(body === null || body === undefined ? null : JSON.stringify(body));
   }
 
+  function photoUrl(path) {
+    if (!path) return '';
+    return SB + '/storage/v1/object/public/lawyer-photos/' + path;
+  }
+
+  function specList(arr) {
+    if (!arr || !arr.length) return '';
+    var out = [];
+    for (var i = 0; i < arr.length; i++) out.push(specLabel(arr[i]));
+    return out.join(' · ');
+  }
+
+  function hasVal(arr, v) {
+    if (!arr) return false;
+    for (var i = 0; i < arr.length; i++) if (arr[i] === v) return true;
+    return false;
+  }
+
   function specLabel(k) {
     for (var i = 0; i < SPECS.length; i++) if (SPECS[i].k === k) return state.lang === 'ar' ? SPECS[i].ar : SPECS[i].en;
     return k || '';
@@ -167,6 +196,29 @@
       for (i = 0; i < SPECS.length; i++) {
         rs.innerHTML += '<option value="' + SPECS[i].k + '">' + esc(state.lang === 'ar' ? SPECS[i].ar : SPECS[i].en) + '</option>';
       }
+    }
+    var ct = $('country');
+    if (ct) {
+      ct.innerHTML = '';
+      for (i = 0; i < COUNTRIES.length; i++) {
+        ct.innerHTML += '<option value="' + COUNTRIES[i][0] + '">' + esc(state.lang === 'ar' ? COUNTRIES[i][1] : COUNTRIES[i][2]) + '</option>';
+      }
+    }
+    var sc = $('specChecks');
+    if (sc && !sc.innerHTML) {
+      var h = '';
+      for (i = 0; i < SPECS.length; i++) {
+        h += '<label class="chk"><input type="checkbox" name="spec" value="' + SPECS[i].k + '"> ' + esc(state.lang === 'ar' ? SPECS[i].ar : SPECS[i].en) + '</label>';
+      }
+      sc.innerHTML = h;
+    }
+    var lc = $('langChecks');
+    if (lc && !lc.innerHTML) {
+      var lh = '';
+      for (i = 0; i < LANGS.length; i++) {
+        lh += '<label class="chk"><input type="checkbox" name="lang" value="' + LANGS[i][0] + '"> ' + esc(state.lang === 'ar' ? LANGS[i][1] : LANGS[i][2]) + '</label>';
+      }
+      lc.innerHTML = lh;
     }
     var rg = $('governorate');
     if (rg) {
@@ -208,8 +260,9 @@
     var ar = state.lang === 'ar';
     var href = 'lawyer.html?id=' + encodeURIComponent(l.id);
     return '<div class="lawyer-card">' +
+      (l.photo_path ? '<img class="lc-photo" src="' + esc(photoUrl(l.photo_path)) + '" alt="">' : '') +
       '<h3><a href="' + href + '">' + esc(l.full_name) + '</a></h3>' +
-      '<p class="spec">' + esc(specLabel(l.specialty)) + (l.bar_year ? ' · ' + (ar ? 'قيد ' : 'Bar ') + esc(l.bar_year) : '') + '</p>' +
+      '<p class="spec">' + esc(specList(l.specialties)) + (l.bar_year ? ' · ' + (ar ? 'قيد ' : 'Bar ') + esc(l.bar_year) : '') + '</p>' +
       '<p class="meta"><span>' + esc(l.office_name || '') + '</span><span>' + esc(govLabel(l.governorate)) + '</span></p>' +
       '<a class="btn btn-ghost btn-sm" href="' + href + '">' + (ar ? 'الملف المهني' : 'View profile') + '</a>' +
       '</div>';
@@ -226,7 +279,7 @@
     var src = state.lawyers || [];
     for (i = 0; i < src.length; i++) {
       l = src[i];
-      if (sp && l.specialty !== sp) continue;
+      if (sp && !hasVal(l.specialties, sp)) continue;
       if (gv && l.governorate !== gv) continue;
       if (q) {
         var hay = ((l.full_name || '') + ' ' + (l.office_name || '') + ' ' + (l.bio || '')).toLowerCase();
@@ -276,21 +329,39 @@
     var html = '<div class="profile">';
     html += '<div class="profile-main">';
     html += '<div class="panel">';
-    html += '<span class="badge badge-gold">' + esc(specLabel(l.specialty)) + '</span>';
+    if (l.photo_path) html += '<img class="pf-photo" src="' + esc(photoUrl(l.photo_path)) + '" alt="' + esc(l.full_name) + '">';
+    html += '<span class="badge badge-gold">' + esc(specList(l.specialties)) + '</span>';
     html += '<h1 style="margin:10px 0 4px">' + esc(l.full_name) + '</h1>';
     html += '<p class="small" style="margin:0 0 16px">' + esc(l.office_name || '') + (l.governorate ? ' — ' + esc(govLabel(l.governorate)) : '') + '</p>';
     if (l.bio) html += '<p>' + esc(l.bio) + '</p>';
+    if (l.expertise) {
+      html += '<h2>' + (ar ? 'مجالات الخبرة' : 'Areas of expertise') + '</h2><p>' + esc(l.expertise) + '</p>';
+    }
+    if (l.certificates) {
+      html += '<h2>' + (ar ? 'شهادات مهنية' : 'Professional certificates') + '</h2><p>' + esc(l.certificates) + '</p>';
+    }
+    if (l.office_photos && l.office_photos.length) {
+      html += '<h2>' + (ar ? 'صور المكتب' : 'Office photos') + '</h2><div class="office-gallery">';
+      for (var p = 0; p < l.office_photos.length; p++) {
+        html += '<img src="' + esc(photoUrl(l.office_photos[p])) + '" alt="">';
+      }
+      html += '</div>';
+    }
     html += '</div>';
     html += '</div>';
     html += '<div class="profile-side">';
     html += '<div class="panel"><h2>' + (ar ? 'البيانات المهنية' : 'Professional details') + '</h2><ul class="kv">';
     html += '<li><b>' + (ar ? 'رقم القيد' : 'Bar number') + '</b> ' + esc(l.bar_number || '—') + '</li>';
     if (l.bar_year) html += '<li><b>' + (ar ? 'سنة القيد' : 'Year') + '</b> ' + esc(l.bar_year) + '</li>';
-    html += '<li><b>' + (ar ? 'التخصص' : 'Specialisation') + '</b> ' + esc(specLabel(l.specialty)) + '</li>';
+    html += '<li><b>' + (ar ? 'التخصصات' : 'Specialisations') + '</b> ' + esc(specList(l.specialties)) + '</li>';
+    if (l.languages && l.languages.length) html += '<li><b>' + (ar ? 'اللغات' : 'Languages') + '</b> ' + esc(l.languages.join(' · ')) + '</li>';
+    if (l.years_experience) html += '<li><b>' + (ar ? 'سنوات الخبرة' : 'Experience') + '</b> ' + esc(l.years_experience) + (ar ? ' سنة' : ' years') + '</li>';
     html += '<li><b>' + (ar ? 'المحافظة' : 'Governorate') + '</b> ' + esc(govLabel(l.governorate)) + '</li>';
     if (l.office_name) html += '<li><b>' + (ar ? 'المكتب' : 'Office') + '</b> ' + esc(l.office_name) + '</li>';
     if (l.address) html += '<li><b>' + (ar ? 'العنوان' : 'Address') + '</b> ' + esc(l.address) + '</li>';
-    html += '</ul></div>';
+    html += '</ul>';
+    if (l.map_link) html += '<p style="margin:14px 0 0"><a class="btn btn-ghost btn-block" href="' + esc(l.map_link) + '" target="_blank" rel="nofollow">' + (ar ? 'الموقع على الخريطة' : 'Location on the map') + '</a></p>';
+    html += '</div>';
     html += '<div class="panel"><h2>' + (ar ? 'التواصل' : 'Contact') + '</h2>';
     if (phone) html += '<p><a class="btn btn-dark btn-block" href="tel:' + esc(phone) + '">' + (ar ? 'اتصال' : 'Call') + ' ' + esc(l.phone) + '</a></p>';
     if (wa) html += '<p><a class="btn btn-ghost btn-block" href="https://wa.me/' + esc(wa) + '" rel="nofollow">' + (ar ? 'واتساب' : 'WhatsApp') + '</a></p>';
@@ -323,12 +394,37 @@
     box.innerHTML = text;
   }
 
-  function uploadFile(file, folder, cb) {
-    var ext = (file.name || '').split('.').pop().toLowerCase();
-    if (!/^(jpg|jpeg|png|pdf|webp)$/.test(ext)) ext = 'bin';
+  function compressImage(file, maxW, cb) {
+    var isImg = /^image\//.test(file.type || '');
+    var cv = document.createElement('canvas');
+    if (!isImg || !window.FileReader || !cv.getContext || /pdf/.test(file.type || '')) { cb(file); return; }
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var scale = Math.min(1, maxW / img.width);
+          cv.width = Math.round(img.width * scale);
+          cv.height = Math.round(img.height * scale);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          if (cv.toBlob) {
+            cv.toBlob(function (b) { cb(b || file); }, 'image/jpeg', 0.82);
+          } else { cb(file); }
+        } catch (err) { cb(file); }
+      };
+      img.onerror = function () { cb(file); };
+      img.src = e.target.result;
+    };
+    reader.onerror = function () { cb(file); };
+    reader.readAsDataURL(file);
+  }
+
+  function uploadFile(file, bucket, folder, cb) {
+    var ext = (file.name || 'x.jpg').split('.').pop().toLowerCase();
+    if (!/^(jpg|jpeg|png|pdf|webp)$/.test(ext)) ext = 'jpg';
     var path = folder + '/' + (new Date().getTime()) + '-' + Math.floor(Math.random() * 1e6) + '.' + ext;
     var x = new XMLHttpRequest();
-    x.open('POST', SB + '/storage/v1/object/lawyer-docs/' + path, true);
+    x.open('POST', SB + '/storage/v1/object/' + bucket + '/' + path, true);
     x.setRequestHeader('apikey', KEY);
     x.setRequestHeader('Authorization', 'Bearer ' + KEY);
     x.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
@@ -339,6 +435,13 @@
       else cb(new Error('upload ' + x.status));
     };
     x.send(file);
+  }
+
+  function checkedValues(name) {
+    var out = [];
+    var els = document.getElementsByName(name);
+    for (var i = 0; i < els.length; i++) if (els[i].checked) out.push(els[i].value);
+    return out;
   }
 
   function initRegister() {
@@ -380,50 +483,74 @@
     var barCard = $('bar_card') && $('bar_card').files ? $('bar_card').files[0] : null;
     var taxCard = $('tax_card') && $('tax_card').files ? $('tax_card').files[0] : null;
     var caseDocs = $('case_docs') && $('case_docs').files ? $('case_docs').files : [];
+    var photo = $('photo') && $('photo').files ? $('photo').files[0] : null;
+    var officePhotos = $('office_photos') && $('office_photos').files ? $('office_photos').files : [];
 
-    var paths = { bar: null, tax: null, cases: [] };
+    var paths = { bar: null, tax: null, photo: null, cases: [], office: [] };
     var jobs = [];
-    if (barCard) jobs.push({ f: barCard, key: 'bar' });
-    if (taxCard) jobs.push({ f: taxCard, key: 'tax' });
-    for (var k = 0; k < caseDocs.length && k < 5; k++) jobs.push({ f: caseDocs[k], key: 'cases' });
+    if (photo) jobs.push({ f: photo, key: 'photo', bucket: 'lawyer-photos', max: 900 });
+    if (barCard) jobs.push({ f: barCard, key: 'bar', bucket: 'lawyer-docs', max: 1400 });
+    if (taxCard) jobs.push({ f: taxCard, key: 'tax', bucket: 'lawyer-docs', max: 1400 });
+    var k;
+    for (k = 0; k < caseDocs.length && k < 5; k++) jobs.push({ f: caseDocs[k], key: 'cases', bucket: 'lawyer-docs', max: 1400 });
+    for (k = 0; k < officePhotos.length && k < 4; k++) jobs.push({ f: officePhotos[k], key: 'office', bucket: 'lawyer-photos', max: 1000 });
 
     var idx = 0;
     function next() {
       if (idx >= jobs.length) { submitRow(); return; }
       var job = jobs[idx++];
-      uploadFile(job.f, 'reg', function (err, path) {
-        if (err) {
-          if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
-          msg(box, 'err', ar ? 'حصل خطأ في رفع أحد الملفات. جرّب تاني أو ارفع ملف أصغر.' : 'One of the files failed to upload. Try again or upload a smaller file.');
-          return;
-        }
-        if (job.key === 'cases') paths.cases.push(path); else paths[job.key] = path;
-        next();
+      compressImage(job.f, job.max, function (f) {
+        uploadFile(f, job.bucket, 'reg', function (err, path) {
+          if (err) {
+            if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
+            msg(box, 'err', ar ? 'حصل خطأ في رفع أحد الملفات. جرّب تاني أو ارفع ملف أصغر.' : 'One of the files failed to upload. Try again or upload a smaller file.');
+            return;
+          }
+          if (job.key === 'cases') paths.cases.push(path);
+          else if (job.key === 'office') paths.office.push(path);
+          else paths[job.key] = path;
+          next();
+        });
       });
     }
 
     function submitRow() {
+      var specs = checkedValues('spec');
+      if (!specs.length) {
+        if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
+        msg(box, 'err', ar ? 'اختار تخصص واحد على الأقل.' : 'Choose at least one specialisation.');
+        return;
+      }
       var body = {
         full_name: v('full_name'),
         bar_number: v('bar_number'),
         bar_record: v('bar_record'),
         bar_year: v('bar_year') ? parseInt(v('bar_year'), 10) : null,
-        bar_expiry: v('bar_expiry'),
-        specialty: v('specialty'),
+        bar_expiry: v('bar_expiry') || null,
+        country: v('country') || 'EG',
         governorate: v('governorate'),
+        city: v('city'),
+        specialties: specs,
+        languages: checkedValues('lang'),
+        years_experience: v('years_experience') ? parseInt(v('years_experience'), 10) : null,
+        expertise: v('expertise'),
+        certificates: v('certificates'),
         office_name: v('office_name'),
         address: v('address'),
+        map_link: v('map_link'),
         phone: v('phone'),
         whatsapp: v('whatsapp'),
         email: v('email'),
         bio: v('bio'),
+        photo_path: paths.photo,
+        office_photos: paths.office,
         cases_summary: v('cases_summary'),
         bar_card_path: paths.bar,
         tax_card_path: paths.tax,
         case_docs: paths.cases,
         pledge: true
       };
-      api('POST', '/rest/v1/lawyers', body, function (st, data, raw) {
+      api('POST', '/rest/v1/lawyers', body, function (st) {
         if (btn) { btn.disabled = false; btn.innerHTML = ar ? 'إرسال الملف للمراجعة' : 'Submit the profile for review'; }
         if (st === 201 || st === 200 || st === 204) {
           $('regForm').innerHTML = '<div class="form-msg ok" style="display:block">' +
