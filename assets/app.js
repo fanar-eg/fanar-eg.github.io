@@ -8,12 +8,19 @@
   var configured = SB.indexOf('http') === 0 && KEY.length > 20;
 
   var SPECS = [
-    { k: 'naval', ar: 'القانون البحري', en: 'Maritime law' },
-    { k: 'compensation', ar: 'التعويضات', en: 'Compensation' },
+    { k: 'contracts', ar: 'العقود', en: 'Contracts' },
     { k: 'labor', ar: 'قانون العمل', en: 'Labour law' },
-    { k: 'personal', ar: 'الأحوال الشخصية', en: 'Personal status' },
+    { k: 'family', ar: 'الأحوال الشخصية والأسرة', en: 'Family law' },
+    { k: 'criminal', ar: 'جنائي', en: 'Criminal' },
+    { k: 'property', ar: 'عقاري', en: 'Property and real estate' },
+    { k: 'commercial', ar: 'تجاري وشركات', en: 'Commercial and corporate' },
+    { k: 'admin', ar: 'إداري', en: 'Administrative' },
+    { k: 'tax', ar: 'ضرائب', en: 'Tax' },
+    { k: 'maritime', ar: 'القانون البحري', en: 'Maritime law' },
+    { k: 'compensation', ar: 'التعويضات', en: 'Compensation' },
     { k: 'general', ar: 'ممارسة عامة', en: 'General practice' }
   ];
+
 
   var GOVS = [
     ['cairo', 'القاهرة', 'Cairo'], ['giza', 'الجيزة', 'Giza'], ['alexandria', 'الإسكندرية', 'Alexandria'],
@@ -179,6 +186,8 @@
   }
 
   function specLabel(k) {
+    if (k === 'naval') k = 'maritime';
+    if (k === 'personal') k = 'family';
     for (var i = 0; i < SPECS.length; i++) if (SPECS[i].k === k) return state.lang === 'ar' ? SPECS[i].ar : SPECS[i].en;
     return k || '';
   }
@@ -366,6 +375,7 @@
     html += '<div class="panel">';
     if (l.photo_path) html += '<img class="pf-photo" src="' + esc(photoUrl(l.photo_path)) + '" alt="' + esc(l.full_name) + '">';
     html += '<span class="badge badge-gold">' + esc(specList(l.specialties)) + '</span>';
+    if (hasVal(l.specialties, 'maritime') || hasVal(l.specialties, 'naval')) html += ' <span class="badge">' + (ar ? 'بيشتغل في القضايا البحرية' : 'Handles maritime cases') + '</span>';
     html += '<h1 style="margin:10px 0 4px">' + esc(l.full_name) + '</h1>';
     html += '<p class="small" style="margin:0 0 16px">' + esc(l.office_name || '') + (l.governorate ? ' — ' + esc(govLabel(l.governorate)) : '') + '</p>';
     if (l.bio) html += '<p>' + esc(l.bio) + '</p>';
