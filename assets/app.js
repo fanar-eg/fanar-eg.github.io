@@ -38,6 +38,20 @@
     ['PA', 'بنما', 'Panama'], ['LR', 'ليبيريا', 'Liberia'], ['MH', 'جزر مارشال', 'Marshall Islands'],
     ['SG', 'سنغافورة', 'Singapore'], ['IN', 'الهند', 'India'], ['PH', 'الفلبين', 'Philippines'], ['Other', 'أخرى', 'Other']];
 
+  var FLAGS = [['PA', 'بنما', 'Panama'], ['LR', 'ليبيريا', 'Liberia'], ['MH', 'جزر مارشال', 'Marshall Islands'],
+    ['MT', 'مالطا', 'Malta'], ['SG', 'سنغافورة', 'Singapore'], ['CY', 'قبرص', 'Cyprus'], ['GR', 'اليونان', 'Greece'],
+    ['TR', 'تركيا', 'Turkey'], ['AE', 'الإمارات', 'UAE'], ['EG', 'مصر', 'Egypt'], ['BS', 'الباهاما', 'Bahamas'],
+    ['HK', 'هونج كونج', 'Hong Kong'], ['IT', 'إيطاليا', 'Italy'], ['DE', 'ألمانيا', 'Germany'], ['NL', 'هولندا', 'Netherlands'],
+    ['IN', 'الهند', 'India'], ['ID', 'إندونيسيا', 'Indonesia'], ['TZ', 'تنزانيا', 'Tanzania'], ['SA', 'السعودية', 'Saudi Arabia']];
+
+  var PORTS = [['alexandria', 'الإسكندرية', 'Alexandria', 'EG'], ['portsaid', 'بورسعيد', 'Port Said', 'EG'],
+    ['suez', 'السويس', 'Suez', 'EG'], ['damietta', 'دمياط', 'Damietta', 'EG'], ['safaga', 'سفاجا', 'Safaga', 'EG'],
+    ['jeddah', 'جدة', 'Jeddah', 'SA'], ['dammam', 'الدمام', 'Dammam', 'SA'], ['jebelali', 'جبل علي', 'Jebel Ali', 'AE'],
+    ['sharjah', 'الشارقة', 'Sharjah', 'AE'], ['piraeus', 'بيرايوس', 'Piraeus', 'GR'], ['limassol', 'ليماسول', 'Limassol', 'CY'],
+    ['istanbul', 'إسطنبول', 'Istanbul', 'TR'], ['valletta', 'فاليتا', 'Valletta', 'MT'], ['genoa', 'جنوى', 'Genoa', 'IT'],
+    ['rotterdam', 'روتردام', 'Rotterdam', 'NL'], ['hamburg', 'هامبورج', 'Hamburg', 'DE'], ['singapore', 'سنغافورة', 'Singapore', 'SG'],
+    ['beirut', 'بيروت', 'Beirut', 'LB'], ['aqaba', 'العقبة', 'Aqaba', 'JO'], ['other', 'ميناء آخر', 'Other port', '']];
+
   var ASSESS = {
     injury: {
       ar: {
@@ -219,6 +233,27 @@
         lh += '<label class="chk"><input type="checkbox" name="lang" value="' + LANGS[i][0] + '"> ' + esc(state.lang === 'ar' ? LANGS[i][1] : LANGS[i][2]) + '</label>';
       }
       lc.innerHTML = lh;
+    }
+    var fl = $('flag');
+    if (fl) {
+      fl.innerHTML = '';
+      for (i = 0; i < FLAGS.length; i++) {
+        fl.innerHTML += '<option value="' + FLAGS[i][0] + '">' + esc(state.lang === 'ar' ? FLAGS[i][1] : FLAGS[i][2]) + '</option>';
+      }
+    }
+    var pt = $('port');
+    if (pt) {
+      pt.innerHTML = '';
+      for (i = 0; i < PORTS.length; i++) {
+        pt.innerHTML += '<option value="' + PORTS[i][0] + '" data-c="' + PORTS[i][3] + '">' + esc(state.lang === 'ar' ? PORTS[i][1] : PORTS[i][2]) + '</option>';
+      }
+    }
+    var oc = $('ownerCountry');
+    if (oc) {
+      oc.innerHTML = '';
+      for (i = 0; i < COUNTRIES.length; i++) {
+        oc.innerHTML += '<option value="' + COUNTRIES[i][0] + '">' + esc(state.lang === 'ar' ? COUNTRIES[i][1] : COUNTRIES[i][2]) + '</option>';
+      }
     }
     var rg = $('governorate');
     if (rg) {
@@ -760,6 +795,111 @@
       (ar ? 'كل يوم بيعدّي ممكن يأثر على موقفك — اسأل محامي متخصص بسرعة.' : 'Every day can affect your position — speak to a specialised lawyer soon.');
   }
 
+  /* ---------- case route ---------- */
+  function countryName(code) {
+    for (var i = 0; i < COUNTRIES.length; i++) if (COUNTRIES[i][0] === code) return state.lang === 'ar' ? COUNTRIES[i][1] : COUNTRIES[i][2];
+    return code || '';
+  }
+
+  function initRoute() {
+    var btn = $('routeBtn');
+    if (!btn) return;
+    btn.onclick = function () { buildRoute(); };
+  }
+
+  function buildRoute() {
+    var ar = state.lang === 'ar';
+    var out = $('routeOut');
+    if (!out) return;
+    var flagSel = $('flag');
+    var flagCode = flagSel ? flagSel.value : 'PA';
+    var portSel = $('port');
+    var portId = portSel ? portSel.value : 'alexandria';
+    var portName = '', portCountry = '';
+    for (var i = 0; i < PORTS.length; i++) {
+      if (PORTS[i][0] === portId) { portName = ar ? PORTS[i][1] : PORTS[i][2]; portCountry = PORTS[i][3]; }
+    }
+    var ownerCode = $('ownerCountry') ? $('ownerCountry').value : 'EG';
+    var caseType = $('routeCase') ? $('routeCase').value : 'injury';
+
+    out.innerHTML = '<p class="loading">' + (ar ? 'بيتم تجهيز المسار...' : 'Building the route...') + '</p>';
+
+    var roles = [
+      { key: 'flag', code: flagCode, title: ar ? 'دولة العلم' : 'Flag state', where: countryName(flagCode),
+        text: ar ? 'سلطة العلم البحري في ' + countryName(flagCode) + '، والقضاء المختص هناك لو العقد أو القانون بيسمح بكده.'
+                 : 'The maritime administration of ' + countryName(flagCode) + ', and the competent courts there where the contract or the law allows it.' },
+      { key: 'port', code: portCountry, title: ar ? 'دولة الميناء' : 'Port state', where: portName + (portCountry ? ' — ' + countryName(portCountry) : ''),
+        text: ar ? 'سلطات الميناء وتفتيش العمل البحري في ' + portName + '، والقضاء المحلي، وتقدر تقدم شكوى هناك.'
+                 : 'The port authorities and maritime labour inspection at ' + portName + ', the local courts, and you can lodge a complaint there.' },
+      { key: 'owner', code: ownerCode, title: ar ? 'بلد المالك أو المشغّل' : 'Owner / operator country', where: countryName(ownerCode),
+        text: ar ? 'قضاء موطن المالك أو المشغّل في ' + countryName(ownerCode) + '، والتحكيم لو العقد فيه شرط تحكيم.'
+                 : 'The courts of the owner or operator in ' + countryName(ownerCode) + ', and arbitration where the contract has an arbitration clause.' }
+    ];
+
+    var got = 0;
+    var results = [];
+    function done() {
+      got++;
+      if (got < roles.length) return;
+      var h = '<div class="cards">';
+      for (var k = 0; k < roles.length; k++) {
+        var role = roles[k];
+        var lawyers = results[k] || [];
+        h += '<div class="card" style="width:31%">';
+        h += '<h3>' + esc(role.title) + '</h3>';
+        h += '<p class="small" style="margin:0 0 8px">' + esc(role.where) + '</p>';
+        h += '<p>' + esc(role.text) + '</p>';
+        if (lawyers.length) {
+          h += '<p class="small" style="margin:10px 0 4px"><b>' + (ar ? 'محامون مسجلون: ' : 'Registered lawyers: ') + '</b></p><ul style="margin:0;padding:0 18px 0 0">';
+          for (var q = 0; q < lawyers.length; q++) {
+            h += '<li><a href="lawyer.html?id=' + encodeURIComponent(lawyers[q].id) + '">' + esc(lawyers[q].full_name) + '</a></li>';
+          }
+          h += '</ul>';
+        } else {
+          h += '<p class="small" style="margin:10px 0 0">' + (ar ? 'مفيش محامين مسجلين في البلد دي لسه.' : 'No lawyers registered in this country yet.') + '</p>';
+        }
+        h += '</div>';
+      }
+      h += '</div>';
+
+      var t = ASSESS[caseType] ? ASSESS[caseType][state.lang] : null;
+      if (t) {
+        h += '<div class="panel"><h2 style="margin-top:0">' + (ar ? 'المستندات المطلوبة' : 'Documents required') + '</h2><ul>';
+        for (var d = 0; d < t.docs.length; d++) h += '<li>' + esc(t.docs[d]) + '</li>';
+        h += '</ul></div>';
+      }
+
+      h += '<div class="panel"><h2 style="margin-top:0">' + (ar ? 'ترتيب الخطوات' : 'Order of the steps') + '</h2><ol>';
+      var steps = ar ? [
+        'وثّق الواقعة فورًا: صور، تقرير الحادث، بيانات الشهود، وأي مراسلة مع الشركة.',
+        'جمّع المستندات الأساسية: العقد، كتاب البحار، جواز السفر، وإثبات الأجر.',
+        'اقرا شرط القانون والتحكيم في العقد عشان تحدد الجهة الأنسب.',
+        'كلّم محامي في البلد الأنسب (العلم أو الميناء أو موطن المالك) واتفق على الأتعاب معاه مباشرة.',
+        'ابعت مطالبة مكتوبة للشركة أو المالك واحتفظ بنسخة وتاريخ الإرسال.'
+      ] : [
+        'Document the event immediately: photos, the accident report, witness details and any correspondence with the company.',
+        'Collect the core documents: the contract, the seaman\u2019s book, the passport and proof of wage.',
+        'Read the law and arbitration clause in the contract to identify the most suitable forum.',
+        'Speak to a lawyer in the most suitable country (flag, port or the owner\u2019s home) and agree the fee with them directly.',
+        'Send a written demand to the company or the owner and keep a copy with the date it was sent.'
+      ];
+      for (var st = 0; st < steps.length; st++) h += '<li>' + esc(steps[st]) + '</li>';
+      h += '</ol></div>';
+
+      out.innerHTML = h;
+    }
+
+    for (var j = 0; j < roles.length; j++) {
+      (function (role, index) {
+        if (!role.code) { results[index] = []; done(); return; }
+        api('GET', '/rest/v1/lawyers_public?select=id,full_name,office_name&country=eq.' + encodeURIComponent(role.code) + '&order=full_name.asc', null, function (st, data) {
+          results[index] = (st === 200 && data) ? data : [];
+          done();
+        });
+      })(roles[j], j);
+    }
+  }
+
   /* ---------- boot ---------- */
   function boot() {
     var saved = null;
@@ -770,6 +910,7 @@
     initRegister();
     initAdmin();
     initAssess();
+    initRoute();
     var btn = $('langBtn');
     if (btn) btn.onclick = function () { applyLang(state.lang === 'ar' ? 'en' : 'ar'); };
     var mb = $('menuBtn');
