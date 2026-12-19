@@ -305,7 +305,7 @@
       box.innerHTML = '<div class="empty">' + (state.lang === 'ar' ? 'الدليل مش متوصل بقاعدة البيانات لسه.' : 'The directory is not connected to the database yet.') + '</div>';
       return;
     }
-    api('GET', '/rest/v1/lawyers_public?select=id,full_name,specialty,governorate,office_name,bar_year,bio&order=full_name.asc', null, function (st, data) {
+    api('GET', '/rest/v1/lawyers_public?select=id,full_name,specialties,governorate,country,city,office_name,bar_year,bio,photo_path&order=full_name.asc', null, function (st, data) {
       if (st === 200 && data) {
         state.lawyers = data;
         renderList();
